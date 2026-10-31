@@ -65,6 +65,27 @@ def pure_numpy_lr_predict(
     return softmax(logits)
 
 
+def pure_numpy_mlp_predict(
+    X: np.ndarray,
+    scaler_mean: np.ndarray,
+    scaler_scale: np.ndarray,
+    W1: np.ndarray,
+    b1: np.ndarray,
+    W2: np.ndarray,
+    b2: np.ndarray,
+    W3: np.ndarray,
+    b3: np.ndarray,
+) -> np.ndarray:
+    """Pure-NumPy MLP forward pass: Linear -> ReLU -> Linear -> ReLU -> Linear -> Softmax.
+    Zero PyTorch or scikit-learn dependency at inference time.
+    """
+    X_scaled = (X - scaler_mean) / scaler_scale
+    h1 = np.maximum(0.0, X_scaled @ W1.T + b1)
+    h2 = np.maximum(0.0, h1 @ W2.T + b2)
+    logits = h2 @ W3.T + b3
+    return softmax(logits)
+
+
 def run_inner_lr_tuning(
     X_tr_num: np.ndarray,
     X_tr_tfidf: spmatrix,
