@@ -1,0 +1,37 @@
+# Virtual environment
+.venv/
+
+# Raw data (downloaded manually – never commit)
+data/raw/
+
+# Large fitted artifacts uploaded as Kaggle datasets
+outputs/artifacts/
+outputs/kaggle/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+
+# NOTE: results/, figures/, outputs/oof/, outputs/test/, data/processed/
+# are intentionally NOT ignored – they contain reproducibility artifacts.
+
+models/
+outputs/emb/
+logs/
+*.zip

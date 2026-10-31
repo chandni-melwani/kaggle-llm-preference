@@ -1,0 +1,15 @@
+timestamp,model_name,cv_mean,cv_std,accuracy,fold_0,fold_1,fold_2,fold_3,fold_4,rows_covered,notes
+2026-10-28 18:03:24,uniform,1.098612,0.000000,0.349079,1.098612,1.098612,1.098612,1.098612,1.098612,57477,Theoretical baseline ln(3) ~= 1.098612
+2026-10-28 18:03:24,class_prior,1.097227,0.000005,0.349079,1.097220,1.097230,1.097230,1.097224,1.097232,57477,StratifiedGroupKFold by prompt hash; swap-aug on train only
+2026-10-28 18:03:29,length_logistic_regression,1.069433,0.002201,0.432956,1.065618,1.070228,1.069839,1.069086,1.072391,57477,StratifiedGroupKFold by prompt hash; swap-aug on train only
+2026-10-28 19:25:38,lr_ablation_length,1.057335,0.003063,0.451833,1.053786,1.053958,1.060712,1.057496,1.060722,57477,Ablation LR (C=0.2) on ['length']
+2026-10-28 19:25:45,lgbm_ablation_length,1.050966,0.003593,0.451711,1.045640,1.049079,1.053117,1.050742,1.056252,57477,Ablation LightGBM on ['length']
+2026-10-28 19:26:11,lr_ablation_length_struct,1.056105,0.002873,0.450006,1.052386,1.053469,1.059063,1.056074,1.059533,57477,"Ablation LR (C=0.2) on ['length', 'structure']"
+2026-10-28 19:26:20,lgbm_ablation_length_struct,1.049895,0.003063,0.452303,1.045649,1.048162,1.051962,1.049211,1.054491,57477,"Ablation LightGBM on ['length', 'structure']"
+2026-10-28 19:26:47,lr_ablation_length_struct_lex,1.045955,0.002422,0.460689,1.042985,1.043340,1.048809,1.046372,1.048269,57477,"Ablation LR (C=0.2) on ['length', 'structure', 'lexical']"
+2026-10-28 19:26:59,lgbm_ablation_length_struct_lex,1.034363,0.003089,0.464969,1.028855,1.033334,1.036571,1.035512,1.037542,57477,"Ablation LightGBM on ['length', 'structure', 'lexical']"
+2026-10-28 19:27:27,lr_ablation_all_numeric,1.045979,0.002368,0.460723,1.043232,1.043292,1.048729,1.046297,1.048346,57477,"Ablation LR (C=0.2) on ['length', 'structure', 'lexical', 'prompt']"
+2026-10-28 19:27:40,lgbm_ablation_all_numeric,1.032591,0.003164,0.466830,1.027786,1.030561,1.034797,1.033002,1.036810,57477,"Ablation LightGBM on ['length', 'structure', 'lexical', 'prompt']"
+2026-10-28 19:42:59,lr_tfidf,1.031308,0.002858,0.471249,1.029915,1.028739,1.035031,1.028391,1.034462,57477,StratifiedGroupKFold by prompt hash; swap-aug on train only; TF-IDF diff + tuned C
+2026-10-28 19:44:08,lgbm_numeric,1.032747,0.002422,0.466656,1.029024,1.031500,1.034130,1.032870,1.036210,57477,StratifiedGroupKFold by prompt hash; swap-aug on train only; LightGBM tuned
+2026-10-28 19:44:08,blend_50_50,1.026843,0.002362,0.474712,1.024313,1.024955,1.029439,1.025572,1.029937,57477,StratifiedGroupKFold by prompt hash; 50/50 probability blend of lr_tfidf and lgbm_numeric
