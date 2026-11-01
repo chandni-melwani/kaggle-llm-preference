@@ -16,3 +16,4 @@ timestamp,model_name,cv_mean,cv_std,accuracy,fold_0,fold_1,fold_2,fold_3,fold_4,
 ,lgbm_emb,1.0292621564488837,0.0025192644664829384,0.46888320545609546,,,,,,57477,LightGBM on 810 emb+numeric features; nested inner tuning; swap-aug on train only
 ,mlp_emb,1.0349677085876465,0.003894329423987311,0.4658559075804235,,,,,,57477,2-layer MLP (256/64) on 810 features; inner grouped ES; swap-aug on train only
 ,equal_weight_blend_p3_preview,1.0247489835214494,0.0023386366715865492,0.47636445882700906,,,,,,57477,Equal-weight blend: (lr_tfidf + lgbm_numeric + lgbm_emb + mlp_emb) / 4
+2026-11-01 15:56:53,blend_p5,1.0241094417007333,0.0023377409789839204,0.47629486577239594,1.0208736211799458,1.022471459618077,1.0268897428382817,1.02369842083481,1.0266139640325511,57477,"Phase 5 LITE: cross-fitted temperature scaling + SLSQP blend weights + clipping (eps=0.0); models: lr_tfidf, lgbm_numeric, lgbm_emb, mlp_emb"
