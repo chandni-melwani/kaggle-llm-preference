@@ -1,4 +1,4 @@
-# Final Project Summary — Kaggle LLM Preference Prediction
+# Final Project Summary - Kaggle LLM Preference Prediction
 
 Generated automatically by `scripts/make_final_summary.py` from verified saved artifacts:
 - `results/experiments.csv`
@@ -13,11 +13,11 @@ Generated automatically by `scripts/make_final_summary.py` from verified saved a
 The objective of this competition is to predict human preferences between pairs of LLM responses (`winner_model_a`, `winner_model_b`, `winner_tie`) given a user prompt from the LMSYS Chatbot Arena. The evaluation metric is **multi-class log loss** (lower is better), where a uniform random guess achieves the theoretical baseline of $\ln(3) \sim 1.098612$.
 
 Across 7 project phases, we engineered a rigorous machine learning pipeline progressing from classical NLP and tabular tree-based models to sentence embeddings and transformer fine-tuning:
-- **Phase 2 Scored Kaggle Submission**: Public Leaderboard **1.029380** (5-Fold CV: **1.026843**), ensembling Logistic Regression on TF-IDF word n-grams and LightGBM on engineered tabular features.
+- **Phase 2 Scored Kaggle Submission**: The only scored Kaggle submission across all project phases is the Phase 2 50/50 blend (lr_tfidf + lgbm_numeric), achieving Public Leaderboard **1.029380** (5-Fold CV: **1.026843**).
 - **Phase 3 Sentence Embeddings**: Precomputed `all-MiniLM-L6-v2` 384-d dense embeddings trained with LightGBM and a 2-layer MLP, dropping single-model CV log loss to **1.029262**.
 - **Phase 3 Clean Ensemble Benchmark**: An unweighted equal-weight blend of the four diverse models (`lr_tfidf`, `lgbm_numeric`, `lgbm_emb`, `mlp_emb`) achieved **1.024749** across all 57,477 rows.
-- **Phase 4 Transformer Fine-Tuning**: Fine-tuned `microsoft/deberta-v3-small` on Kaggle GPU across folds 1–4, achieving fold 0 out-of-fold log loss of **1.057181** (11,497 rows).
-- **Phase 5 Calibration & Blending**: Cross-fitted temperature scaling and SLSQP blend weights reached **1.024109** across all 57,477 rows.
+- **Phase 4 Transformer Fine-Tuning**: Fine-tuned `microsoft/deberta-v3-small` on Kaggle GPU across folds 1-4, achieving fold 0 out-of-fold log loss of **1.057181** (11,497 rows).
+- **Phase 5 Calibration & Blending**: Cross-fitted temperature scaling and SLSQP blend weights reached **1.024109** across all 57,477 rows (local CV only, never submitted).
 
 ---
 
@@ -57,7 +57,7 @@ The complete five-fold models and their corresponding blends are evaluated using
 | `mlp_emb` | P3 | 1.034968 | 0.003894 | 0.4659 | 57,477 | 2-layer MLP (256/64) on 810 features with inner ES |
 | `equal_weight_blend_p3_preview` | P3 | **1.024749** | 0.002339 | 0.4764 | 57,477 | **Cleaner Benchmark**: Equal weight $(M_1 + M_2 + M_3 + M_4)/4$ |
 | `blend_p5` | P5 | **1.024109** | 0.002338 | 0.4763 | 57,477 | Cross-fitted temperature scaling + SLSQP weights |
-| `deberta_v3_small_fold0_partial` | P4 | 1.057181 | 0.000000 | 0.4499 | 11,497 | DeBERTa-v3-small fine-tuned on folds 1-4; **Fold 0 only** |
+| `deberta_v3_small_fold0_partial` | P4 | 1.057181 | N/A | 0.4499 | 11,497 | DeBERTa-v3-small fine-tuned on folds 1-4; **Fold 0 only; not in blends** |
 
 ---
 
@@ -65,14 +65,15 @@ The complete five-fold models and their corresponding blends are evaluated using
 
 It is critical to distinguish between official Kaggle Leaderboard scores and local cross-validation:
 1. **Official Kaggle Submission (Phase 2)**:
+   - The only scored Kaggle submission across all project phases is the Phase 2 50/50 blend (`lr_tfidf` + `lgbm_numeric`).
    - Notebook: `notebooks/kaggle/phase2_inference.ipynb`
-   - Model: 50/50 probability blend of `lr_tfidf` and `lgbm_numeric`.
    - **Kaggle Public Leaderboard Score**: **`1.029380`**
    - **Local 5-Fold CV Score**: **`1.026843`**
    - The close agreement (approx 0.0025 gap) confirms high fidelity of the local grouped validation protocol to the hidden test distribution.
-2. **Subsequent Research Phases (Phases 3–6)**:
+2. **Subsequent Research Phases (Phases 3-6)**:
    - Evaluated strictly within local 5-fold cross-validation (or fold 0 for DeBERTa on Kaggle GPU).
-   - Local CV improvements (e.g. `blend_eq` at `1.024749` and `blend_p5` at `1.024109`) represent genuine offline gains but were not submitted to the public leaderboard.
+   - The Phase 3 equal-weight blend CV 1.024749 and Phase 5 optimized blend CV 1.024109 were never submitted. Never predict an unsubmitted leaderboard score.
+   - An integrated four-model inference notebook for Phase 5 was not built and remains future work.
 
 ---
 
@@ -81,23 +82,24 @@ It is critical to distinguish between official Kaggle Leaderboard scores and loc
 - **Model**: `microsoft/deberta-v3-small` (3-class sequence classification head).
 - **Execution Environment**: Kaggle GPU (Tesla T4, PyTorch 2.11.0+cu128).
 - **Token Budget**: 512 total tokens ([CLS] prompt [SEP] response A [SEP] response B [SEP]), allocated with prompt $\le 96$ tokens and responses $\le 192$ tokens via head+tail truncation.
-- **Training Protocol**: Trained across folds 1–4 (45,980 rows) for 2 epochs with fp16 compute, float32 master weights, linear warm-up/decay, and swap augmentation.
+- **Training Protocol**: Trained across folds 1-4 (45,980 rows) for 2 epochs with fp16 compute, float32 master weights, linear warm-up/decay, and swap augmentation.
 - **Progressive Epoch Loss**: Epoch 1: `1.079497` $\rightarrow$ Epoch 2: `1.057181`.
-- **Partial OOF Status**: Evaluated exclusively on held-out **fold 0** (11,497 rows), reaching **1.057181**. Per competition Rule 11, this partial fold-0 prediction is preserved for diagnostic benchmarking but excluded from the full 57,477-row Phase 5 ensemble.
+- **Run Outcome & Partial OOF Status**: Evaluated exclusively on held-out **fold 0** (11,497 rows), reaching **1.057181** log loss (accuracy 44.99%, fold std N/A, not in any blend). Kaggle Version #3 failed on a later smoke-test check cell due to FileNotFoundError; fold 0 OOF, test preds, and run log were downloaded. The final_model/ directory was listed in the Kaggle Output tab (containing config.json, model.safetensors, tokenizer_config.json, and tokenizer.json), but these files were not downloaded or independently verified locally. Per competition Rule 11, this partial fold-0 prediction is preserved for diagnostic benchmarking but excluded from the full 57,477-row Phase 3 and Phase 5 ensembles.
 
 ---
 
 ## 6. Validation Caveat & Ensemble Integrity
 
 ### Indirect Validation-Label Dependency in Phase 5
-- In Phase 5 LITE, temperature scaling and SLSQP blend weights were cross-fitted (parameters fitted on 4 folds, evaluated on the 5th fold).
-- However, all four constituent models (`lr_tfidf`, `lgbm_numeric`, `lgbm_emb`, `mlp_emb`) were tuned, early-stopped, and selected using the full 5-fold OOF dataset.
+- In Phase 5 LITE, temperature scaling and SLSQP blend weights were cross-fitted.
+- Outer-fold evaluation of Phase 5 is not fully nested because temperatures were fitted on data that included the outer held-out fold, indirectly influencing blend-weight fitting. The constituent models (`lr_tfidf`, `lgbm_numeric`, `lgbm_emb`, `mlp_emb`) were also tuned, early-stopped, and selected using the full 5-fold OOF dataset.
 - Post-processing decisions (selecting temperature scaling, tuning clipping thresholds, and ensembling model classes) were guided by evaluating against these OOF predictions.
-- Consequently, `blend_p5` (1.024109) carries an **indirect meta-level validation-label dependency**.
-- **Important**: Because the exact magnitude of this indirect leakage effect has not been measured, **we do not claim that the leakage effect is negligible**.
+- **Important**: The effect on CV has not been measured and may be optimistic; do not compare the 0.0006 delta with fold standard deviation as a significance test, and we do not claim that the leakage effect is negligible.
+- Full-fit Phase 5 temperatures were printed by the original script but not saved as a dedicated artifact.
 
 ### Phase 3 Equal-Weight Blend as the Cleaner Benchmark
-- In contrast, the **Phase 3 Equal-Weight Blend** (`equal_weight_blend_p3_preview` = **1.024749**) avoids fitted temperature calibration and optimized blend weights:
+- In contrast, the **Phase 3 Equal-Weight Blend** (`equal_weight_blend_p3_preview` = **1.024749**) serves as the cleaner benchmark:
+  - Has no fitted parameters, avoiding fitted temperature calibration and optimized blend weights.
   - Simple unweighted average: $(M_1 + M_2 + M_3 + M_4) / 4$ with fixed $0.25$ weights.
   - Avoids parameter fitting on out-of-fold predictions at the ensembling stage.
   - While this eliminates post-processing optimization bias, it does not imply that the upstream model selection and architecture choices were entirely free of validation feedback.

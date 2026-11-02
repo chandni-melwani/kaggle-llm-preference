@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Predicting Human Preferences Between LLM Responses — Machine Learning Research Showcase</title>
+  <title>Predicting Human Preferences Between LLM Responses - Machine Learning Research Showcase</title>
   <meta name="description" content="Research project evaluating classical ML, sentence embeddings, transformer fine-tuning and ensemble methods to predict human preferences in LMSYS Chatbot Arena.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -315,7 +315,7 @@
               <td><strong>DeBERTa-v3-small (Fold 0 Only)</strong></td>
               <td>P4</td>
               <td>1.057181</td>
-              <td>—</td>
+              <td>N/A</td>
               <td>44.99%</td>
               <td>11,497 rows</td>
               <td><span class="badge-tag partial">Partial OOF (Kaggle GPU)</span></td>
@@ -370,14 +370,14 @@
             <div class="p4-stat-lbl">Training Budget</div>
           </div>
           <div class="p4-stat-item">
-            <div class="p4-stat-val">Folds 1–4</div>
+            <div class="p4-stat-val">Folds 1-4</div>
             <div class="p4-stat-lbl">Training Partitions</div>
           </div>
         </div>
 
         <div class="p4-editorial">
           <p>
-            <strong>Partial Evaluation Scope & Ensemble Exclusion:</strong> Fine-tuned for 2 epochs on training folds 1–4 using Kaggle GPU acceleration (fp16 mixed precision, 512 head+tail token budget), and evaluated exclusively on held-out fold 0 (11,497 rows). Because local compute constraints prevented completing full five-fold cross-validation across all partitions, DeBERTa was intentionally excluded from the four-model Phase 5 ensemble to protect validation integrity.
+            <strong>Partial Evaluation Scope & Ensemble Exclusion:</strong> Fine-tuned for 2 epochs on training folds 1-4 using Kaggle GPU acceleration (fp16 mixed precision, 512 head+tail token budget), and evaluated exclusively on held-out fold 0 (11,497 rows; fold-0 validation log loss: 1.057181, accuracy: 44.99%, fold std N/A, not in any blend). Kaggle Version #3 training completed and generated predictions, but failed on a post-training smoke-test check cell due to a FileNotFoundError. Fold 0 OOF, test predictions, and run log were downloaded. The final_model/ folder was listed in the Kaggle Output tab (containing config.json, model.safetensors, tokenizer_config.json, and tokenizer.json), but was not downloaded or independently verified locally. DeBERTa was excluded from the four-model Phase 3 and Phase 5 ensembles to protect validation integrity.
           </p>
         </div>
       </div>
@@ -939,10 +939,10 @@
         </div>
         <div class="accordion-content">
           <ul class="caveats-list">
-            <li><strong>Kaggle Public Score vs Offline CV</strong>: The official Kaggle Public Leaderboard score of <strong>1.029380</strong> belongs strictly to the Phase 2 classical submission (<code>blend_50_50</code>, 5-fold CV: 1.026843). Subsequent improvements (Phase 3 equal-weight blend: 1.024749; Phase 5 optimized blend: 1.024109) are local 5-fold cross-validation results.</li>
-            <li><strong>DeBERTa Fold 0 Status</strong>: DeBERTa-v3-small was fine-tuned and evaluated exclusively on held-out fold 0 (11,497 rows; CV log loss: 1.057181) due to Kaggle GPU runtime limits. Per competition Rule 11, it is excluded from the 57,477-row Phase 5 ensemble.</li>
-            <li><strong>Indirect Validation-Label Dependency in Phase 5</strong>: While blend weights and temperatures were cross-fitted, constituent models were selected and tuned on the same 5-fold OOF partitions. The magnitude of this indirect leakage effect has not been measured, so we do not claim that it is negligible.</li>
-            <li><strong>Equal-Weight Blend Integrity</strong>: The Phase 3 equal-weight blend (1.024749) avoids fitted temperatures and optimized weights. While eliminating ensembling post-processing bias, upstream model architecture selection was informed by validation feedback.</li>
+            <li><strong>Kaggle Public Score vs Offline CV</strong>: The Phase 2 50/50 blend (<code>blend_50_50</code>, 5-fold CV: 1.026843, Public Leaderboard: <strong>1.029380</strong>) is the only scored Kaggle submission across all project phases. Phase 3 equal-weight blend (1.024749) and Phase 5 optimized blend (1.024109) are offline local cross-validation experiments and were never submitted. Never predict an unsubmitted leaderboard score. An integrated four-model inference notebook for Phase 5 was not built and remains future work.</li>
+            <li><strong>DeBERTa Fold 0 Status</strong>: DeBERTa-v3-small was fine-tuned and evaluated exclusively on held-out fold 0 (11,497 rows; fold-0 validation log loss: 1.057181, fold std: N/A, not in any blend). Kaggle Version #3 failed on a post-training smoke-test check cell due to a FileNotFoundError; fold 0 OOF, test preds, and run log were downloaded. The final_model/ directory was listed in the Kaggle Output tab (containing config.json, model.safetensors, tokenizer_config.json, and tokenizer.json), but was not downloaded or independently verified locally.</li>
+            <li><strong>Indirect Validation-Label Dependency in Phase 5</strong>: Outer-fold evaluation of Phase 5 (1.024109) is not fully nested because temperatures were fitted on data that included the outer held-out fold, indirectly influencing blend-weight fitting. Full-fit temperatures were printed by the script but not saved as a dedicated artifact. The effect on CV has not been measured and may be optimistic; do not compare the 0.0006 delta with fold standard deviation as a significance test, and we do not claim that the leakage effect is negligible.</li>
+            <li><strong>Equal-Weight Blend as Cleaner Benchmark</strong>: The Phase 3 equal-weight blend (1.024749) has no fitted parameters, avoiding fitted temperature calibration and optimized blend weights. While eliminating post-processing parameter fitting on out-of-fold predictions, upstream model architecture selection was informed by validation feedback.</li>
           </ul>
         </div>
       </div>
