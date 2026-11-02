@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predicting Human Preferences Between LLM Responses — Machine Learning Research Showcase</title>
+  <meta name="description" content="Research project evaluating classical ML, sentence embeddings, transformer fine-tuning and ensemble methods to predict human preferences in LMSYS Chatbot Arena.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- STICKY TOP NAVIGATION -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <div class="nav-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">PreferenceML</span>
+        <span class="brand-sub">LMSYS Chatbot Arena</span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#overview" class="active">Overview</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#models">Models</a></li>
+          <li><a href="#playground">Playground</a></li>
+          <li><a href="#findings">Findings</a></li>
+          <li><a href="#details">Details</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- SECTION 1: OVERVIEW HERO -->
+  <section id="overview" class="section hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-tag">Kaggle Research Benchmark</span>
+            <span class="eyebrow-sub">LMSYS Chatbot Arena Challenge</span>
+          </div>
+          <h1>Can Machine Learning Predict Which AI Response Humans Prefer?</h1>
+          <p class="hero-lead">
+            An empirical investigation evaluating structured feature engineering, semantic embeddings, transformer fine-tuning, and symmetric ensembling across 57,477 crowd-sourced human preference decisions.
+          </p>
+
+          <!-- SLEEK EDITORIAL STATS RAIL -->
+          <div class="hero-stats-rail">
+            <div class="stat-rail-item">
+              <div class="stat-rail-value">57,477</div>
+              <div class="stat-rail-label">Human Decisions</div>
+              <div class="stat-rail-meta">LMSYS Arena Pairs</div>
+            </div>
+            <div class="stat-rail-divider"></div>
+            <div class="stat-rail-item">
+              <div class="stat-rail-value highlight-lb">1.029380</div>
+              <div class="stat-rail-label">Kaggle Public Score</div>
+              <div class="stat-rail-meta">Phase 2 Scored Entry</div>
+            </div>
+            <div class="stat-rail-divider"></div>
+            <div class="stat-rail-item">
+              <div class="stat-rail-value highlight-teal">1.024749</div>
+              <div class="stat-rail-label">Ensemble CV Loss</div>
+              <div class="stat-rail-meta">Clean 5-Fold Benchmark</div>
+            </div>
+            <div class="stat-rail-divider"></div>
+            <div class="stat-rail-item">
+              <div class="stat-rail-value">76 / 76</div>
+              <div class="stat-rail-label">Automated Tests</div>
+              <div class="stat-rail-meta">100% Passing Suite</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERO INTERACTIVE COMPARISON TEASER -->
+        <div class="hero-visual">
+          <div class="visual-header">
+            <span class="visual-title"><span>⚡</span> Pairwise Comparison Objective</span>
+            <span class="badge-tag">3-Class Multiclass</span>
+          </div>
+
+          <div class="visual-prompt-box">
+            <div class="prompt-label">User Prompt</div>
+            <div class="prompt-text">"Write a Python function to check if a word is a palindrome."</div>
+          </div>
+
+          <div class="visual-responses-grid">
+            <div class="visual-response">
+              <div class="visual-badge a">Candidate A</div>
+              <p><code>def is_palindrome(s): return s == s[::-1]</code></p>
+              <span class="visual-sub">Concise one-liner slice implementation.</span>
+            </div>
+            <div class="visual-response">
+              <div class="visual-badge b">Candidate B</div>
+              <p><code>def is_palindrome(s): ...</code> Normalizes case, removes whitespace, and includes doctests.</p>
+              <span class="visual-sub">Robust implementation with documentation.</span>
+            </div>
+          </div>
+
+          <div class="visual-outcomes">
+            <span class="outcomes-label">Predict Probability:</span>
+            <span class="outcome-pill">P(A wins)</span>
+            <span class="outcome-pill active">P(B wins) ★</span>
+            <span class="outcome-pill">P(Tie)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: METHODOLOGY -->
+  <section id="method" class="section method-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">End-to-End Pipeline</span>
+        <h2>Disciplined Feature Engineering & Grouped Validation</h2>
+        <p class="section-desc">
+          To predict subjective human preferences accurately without data leakage, the pipeline transforms raw conversational text through linguistic feature engineering, TF-IDF representations, and dense semantic embeddings before symmetric ensembling.
+        </p>
+      </div>
+
+      <!-- EDITORIAL PIPELINE PROGRESSION -->
+      <div class="pipeline-track">
+        <div class="track-step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h4>Prompt & Pair Parsing</h4>
+            <p>Sanitizes raw prompt and paired response strings; parses multi-turn dialog markers and extracts clean plain-text candidates.</p>
+          </div>
+        </div>
+        <div class="track-step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h4>Prompt-Grouped 5-Fold Split</h4>
+            <p>StratifiedGroupKFold on SHA-256 prompt hash. Ensures zero training prompts leak into validation partitions.</p>
+          </div>
+        </div>
+        <div class="track-step active">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h4>Asymmetric Feature Extraction</h4>
+            <p>Computes 39 tabular features (length, markdown, punctuation, refusal, prompt overlap) + 384-dim MiniLM dense vectors.</p>
+          </div>
+        </div>
+        <div class="track-step">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h4>Symmetric Ensembling</h4>
+            <p>Evaluates forward and candidate-swapped passes ($\hat{P} = \frac{1}{2}(P_{fwd} + unswap(P_{rev}))$) across orthogonal model families.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- THREE CORE ARCHITECTURAL PILLARS -->
+      <div class="method-pillars">
+        <div class="pillar-block">
+          <div class="pillar-tag">Pillar 1</div>
+          <h3>39 Engineered Tabular Features</h3>
+          <p>
+            Quantifies stylistic and structural asymmetry: character/word/line differences, markdown structure (lists, headers, bold, code blocks), punctuation counts, refusal phrase triggers, and lexical prompt overlap. Uses strict antisymmetric $(A - B)$ and symmetric $(A + B)/2$ pairings.
+          </p>
+        </div>
+
+        <div class="pillar-block">
+          <div class="pillar-tag">Pillar 2</div>
+          <h3>TF-IDF & Dense Embeddings</h3>
+          <p>
+            Combines sublinear TF-IDF word n-grams (1-2) with 384-dimensional dense semantic vectors from <code>all-MiniLM-L6-v2</code>. Features include directional difference vectors $(v_A - v_B)$, absolute differences $|v_A - v_B|$, and prompt-response cosine similarities.
+          </p>
+        </div>
+
+        <div class="pillar-block">
+          <div class="pillar-tag">Pillar 3</div>
+          <h3>Prompt-Grouped Validation</h3>
+          <p>
+            Enforces <code>StratifiedGroupKFold</code> ($k=5$) grouped strictly by the SHA-256 hash of the normalized prompt. No prompt observed in training appears in validation, ensuring true generalization to unseen prompt groups.
+          </p>
+        </div>
+      </div>
+
+      <!-- EXPANDABLE MATHEMATICAL DETAILS -->
+      <div class="accordion">
+        <div class="accordion-header">
+          <span class="accordion-title"><span>📐</span> View Mathematical Formulations & Validation Symmetries</span>
+          <span class="accordion-icon">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="math-grid">
+            <div>
+              <h4>Multi-Class Log Loss (Competition Metric)</h4>
+              <p class="math-formula">
+                LogLoss = - (1/N) * Σ_i Σ_c y_{i,c} * ln(max(min(p_{i,c}, 1 - 10^-15), 10^-15))
+              </p>
+              <p class="math-desc">
+                Penalizes overconfident incorrect predictions severely. Uniform guessing achieves ln(3) ≈ 1.098612.
+              </p>
+            </div>
+            <div>
+              <h4>Bidirectional Swap-Averaged Prediction</h4>
+              <p class="math-formula">
+                P_final = 0.5 * ( P(A, B) + unswap(P(B, A)) )
+              </p>
+              <p class="math-desc">
+                Eliminates arbitrary response presentation order bias by averaging the model's forward and flipped predictions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: MODEL BENCHMARKS & EVALUATION -->
+  <section id="models" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Experimental Progression</span>
+        <h2>Model Benchmarks & Evaluation Dashboard</h2>
+        <p class="section-desc">
+          Systematic progression from naive statistical baselines to feature-engineered gradient boosting, neural architectures, and multi-model ensembling under identical 5-fold cross-validation.
+        </p>
+      </div>
+
+      <!-- EXECUTIVE BENCHMARK TABLE -->
+      <div class="table-container">
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Model Architecture</th>
+              <th>Phase</th>
+              <th>CV Log Loss</th>
+              <th>Fold Std</th>
+              <th>Accuracy</th>
+              <th>Validation Scope</th>
+              <th>Status / Key Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Uniform Baseline</strong></td>
+              <td>P1</td>
+              <td>1.098612</td>
+              <td>0.000000</td>
+              <td>34.91%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Theoretical ln(3)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Class Prior Baseline</strong></td>
+              <td>P1</td>
+              <td>1.097227</td>
+              <td>0.000005</td>
+              <td>34.91%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Empirical class frequencies</span></td>
+            </tr>
+            <tr>
+              <td><strong>Length Difference LR</strong></td>
+              <td>P1</td>
+              <td>1.069433</td>
+              <td>0.002201</td>
+              <td>43.30%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Single length-diff feature</span></td>
+            </tr>
+            <tr>
+              <td><strong>LightGBM (39 Numeric Features)</strong></td>
+              <td>P2</td>
+              <td>1.032747</td>
+              <td>0.002422</td>
+              <td>46.67%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Tuned gradient boosting</span></td>
+            </tr>
+            <tr>
+              <td><strong>Logistic Regression (TF-IDF N-Grams)</strong></td>
+              <td>P2</td>
+              <td>1.031308</td>
+              <td>0.002858</td>
+              <td>47.12%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Sublinear word n-grams (1-2)</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>Phase 2 Classical Blend (50/50 LR + LGBM)</strong></td>
+              <td>P2</td>
+              <td><strong>1.026843</strong></td>
+              <td>0.002362</td>
+              <td>47.47%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag lb">Public LB: 1.029380 ★</span></td>
+            </tr>
+            <tr>
+              <td><strong>LightGBM (MiniLM Embeddings + Numeric)</strong></td>
+              <td>P3</td>
+              <td><strong>1.029262</strong></td>
+              <td>0.002519</td>
+              <td>46.89%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Best Single Model (810 dims)</span></td>
+            </tr>
+            <tr>
+              <td><strong>MLP Classifier (MiniLM + Numeric)</strong></td>
+              <td>P3</td>
+              <td>1.034968</td>
+              <td>0.003894</td>
+              <td>46.59%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">2-layer PyTorch neural net</span></td>
+            </tr>
+            <tr>
+              <td><strong>DeBERTa-v3-small (Fold 0 Only)</strong></td>
+              <td>P4</td>
+              <td>1.057181</td>
+              <td>—</td>
+              <td>44.99%</td>
+              <td>11,497 rows</td>
+              <td><span class="badge-tag partial">Partial OOF (Kaggle GPU)</span></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>Phase 3 Equal-Weight Blend (4 Models)</strong></td>
+              <td>P3</td>
+              <td><strong>1.024749</strong></td>
+              <td>0.002339</td>
+              <td>47.64%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag clean">Clean Ensemble Benchmark</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 5 Optimized Blend (Calibrated + SLSQP)</strong></td>
+              <td>P5</td>
+              <td><strong>1.024109</strong></td>
+              <td>0.002338</td>
+              <td>47.63%</td>
+              <td>57,477 rows</td>
+              <td><span class="badge-tag">Cross-fitted SLSQP blend</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PHASE 4: DEDICATED TRANSFORMER EXPERIMENT HIGHLIGHT -->
+      <div class="phase4-spotlight">
+        <div class="p4-header">
+          <div class="p4-title-group">
+            <span class="badge-tag partial">Phase 4 Deep Learning Exploration</span>
+            <h3>Transformer Fine-Tuning: <code>microsoft/deberta-v3-small</code></h3>
+          </div>
+          <span class="p4-status-badge">Partial Evaluation · Fold 0 Held-Out</span>
+        </div>
+
+        <div class="p4-stats-rail">
+          <div class="p4-stat-item">
+            <div class="p4-stat-val">1.057181</div>
+            <div class="p4-stat-lbl">Fold 0 Log Loss</div>
+          </div>
+          <div class="p4-stat-item">
+            <div class="p4-stat-val">44.99%</div>
+            <div class="p4-stat-lbl">Fold 0 Accuracy</div>
+          </div>
+          <div class="p4-stat-item">
+            <div class="p4-stat-val">11,497</div>
+            <div class="p4-stat-lbl">Rows Evaluated</div>
+          </div>
+          <div class="p4-stat-item">
+            <div class="p4-stat-val">2 Epochs</div>
+            <div class="p4-stat-lbl">Training Budget</div>
+          </div>
+          <div class="p4-stat-item">
+            <div class="p4-stat-val">Folds 1–4</div>
+            <div class="p4-stat-lbl">Training Partitions</div>
+          </div>
+        </div>
+
+        <div class="p4-editorial">
+          <p>
+            <strong>Partial Evaluation Scope & Ensemble Exclusion:</strong> Fine-tuned for 2 epochs on training folds 1–4 using Kaggle GPU acceleration (fp16 mixed precision, 512 head+tail token budget), and evaluated exclusively on held-out fold 0 (11,497 rows). Because local compute constraints prevented completing full five-fold cross-validation across all partitions, DeBERTa was intentionally excluded from the four-model Phase 5 ensemble to protect validation integrity.
+          </p>
+        </div>
+      </div>
+
+      <!-- FIGURE COMPARISON ROW -->
+      <div class="fig-two-col">
+        <div class="fig-card">
+          <div class="fig-img-wrap">
+            <img src="assets/figures/fig_model_comparison.png" alt="Model Comparison across all 8 stages">
+          </div>
+          <div class="fig-caption">
+            <h4>Model Benchmark Progression</h4>
+            <p>From uniform guessing (1.0986) down to equal-weight ensembling (1.0247). Axis starts at 1.010.</p>
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-img-wrap">
+            <img src="assets/figures/fig_ablation.png" alt="Feature-Group Ablation Study">
+          </div>
+          <div class="fig-caption">
+            <h4>Feature Group Ablation (LR vs LightGBM)</h4>
+            <p>Lexical and syntactic features generate the steepest gain over length alone. Axis starts at 1.020.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPREHENSIVE EVALUATION DASHBOARD -->
+      <div class="eval-dashboard">
+        <div class="dashboard-header">
+          <div>
+            <h3>Clean Ensemble Evaluation Dashboard</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Full 5-fold cross-validation metrics for Phase 3 Equal-Weight Blend on 57,477 instances
+            </p>
+          </div>
+          <span class="badge-tag clean">Primary Benchmark</span>
+        </div>
+
+        <!-- FOUR TOPLINE METRIC TILES -->
+        <div class="dashboard-metrics-row">
+          <div class="dashboard-metric-tile">
+            <div class="tile-val">47.64%</div>
+            <div class="tile-label">Accuracy</div>
+          </div>
+          <div class="dashboard-metric-tile">
+            <div class="tile-val">1.024749</div>
+            <div class="tile-label">Multi-Class Log Loss</div>
+          </div>
+          <div class="dashboard-metric-tile">
+            <div class="tile-val">0.4643</div>
+            <div class="tile-label">Macro F1 Score</div>
+          </div>
+          <div class="dashboard-metric-tile">
+            <div class="tile-val">0.4682</div>
+            <div class="tile-label">Weighted F1 Score</div>
+          </div>
+        </div>
+
+        <div class="eval-details-grid">
+          <!-- CONFUSION MATRIX HEATMAP -->
+          <div class="cm-box">
+            <h4>Actual Confusion Matrix (57,477 Rows)</h4>
+            <p class="cm-sub">Rows: True Class | Columns: Predicted Class (argmax probability)</p>
+            <table class="cm-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Actual \ Pred</th>
+                  <th>Pred A</th>
+                  <th>Pred B</th>
+                  <th>Pred Tie</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align: left; font-weight: 600;">True A (20,064)</td>
+                  <td class="cm-cell diag">11,098</td>
+                  <td class="cm-cell">5,603</td>
+                  <td class="cm-cell">3,363</td>
+                </tr>
+                <tr>
+                  <td style="text-align: left; font-weight: 600;">True B (19,652)</td>
+                  <td class="cm-cell">5,410</td>
+                  <td class="cm-cell diag">10,983</td>
+                  <td class="cm-cell">3,259</td>
+                </tr>
+                <tr>
+                  <td style="text-align: left; font-weight: 600;">True Tie (17,761)</td>
+                  <td class="cm-cell">6,231</td>
+                  <td class="cm-cell">6,231</td>
+                  <td class="cm-cell tie-diag">5,299</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="cm-note">
+              Notice exact symmetry on actual Ties (6,231 predicted A vs 6,231 predicted B), reflecting symmetric swap training.
+            </p>
+          </div>
+
+          <!-- PER CLASS BREAKDOWN -->
+          <div class="cm-box">
+            <h4>Per-Class Performance Breakdown</h4>
+            <p class="cm-sub">Precision, Recall and F1 for all three target classes</p>
+            <table class="per-class-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left;">Target Class</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1 Score</th>
+                  <th>Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Model A Preferred</strong></td>
+                  <td>48.81%</td>
+                  <td>55.31%</td>
+                  <td><strong>51.86%</strong></td>
+                  <td>20,064</td>
+                </tr>
+                <tr>
+                  <td><strong>Model B Preferred</strong></td>
+                  <td>48.14%</td>
+                  <td>55.89%</td>
+                  <td><strong>51.72%</strong></td>
+                  <td>19,652</td>
+                </tr>
+                <tr>
+                  <td><strong>Tie</strong></td>
+                  <td>44.45%</td>
+                  <td>29.84%</td>
+                  <td><strong>35.71%</strong></td>
+                  <td>17,761</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="cm-note">
+              Note: The model exhibits lower recall for the tie class (29.84%).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE ML PLAYGROUND (REDESIGNED) -->
+  <section id="playground" class="section playground-section">
+    <div class="container playground-container">
+      <div class="section-header">
+        <span class="section-tag">Interactive Demonstration</span>
+        <h2>Machine Learning Playground</h2>
+        <p class="section-desc">
+          Test real-time inference using the genuine five-fold LightGBM numeric model (39 engineered features). Swap candidates or adjust synthetic feature shifts to explore model decision boundaries.
+        </p>
+        <div class="playground-disclaimer">
+          <strong>Demonstration Model:</strong> 5-Fold Numeric LightGBM (excludes heavy TF-IDF and dense embeddings for instant sub-10ms response latency).
+        </div>
+      </div>
+
+      <div class="playground-shell">
+        <!-- TOP STATUS BAR & PRESET CHIPS -->
+        <div class="playground-topbar">
+          <div id="modelStatusPill" class="model-status-pill">
+            <span class="status-dot"></span>
+            <span>Checking local Python model backend...</span>
+          </div>
+
+          <div class="presets-wrapper">
+            <span class="presets-label">Presets:</span>
+            <div class="presets-segmented">
+              <button type="button" class="preset-pill active" data-scenario="concise_vs_detailed">Concise vs Detailed</button>
+              <button type="button" class="preset-pill" data-scenario="detailed_vs_detailed">Detailed vs Detailed</button>
+              <button type="button" class="preset-pill" data-scenario="equal_length">Equal-Length</button>
+              <button type="button" class="preset-pill" data-scenario="code_heavy">Code vs Plain Text</button>
+              <button type="button" class="preset-pill" data-scenario="refusal_vs_helpful">Refusal vs Helpful</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FULL-WIDTH PROMPT INPUT -->
+        <div class="pg-prompt-row">
+          <div class="input-header-row">
+            <label class="input-label" for="pgPrompt">User Prompt / Conversation Context</label>
+            <span class="input-hint">Shared context provided to both models</span>
+          </div>
+          <textarea id="pgPrompt" class="pg-textarea prompt-textarea" rows="2" placeholder="Enter conversation prompt..."></textarea>
+        </div>
+
+        <!-- SIDE-BY-SIDE EQUAL RESPONSES -->
+        <div class="pg-responses-grid">
+          <div class="pg-response-panel panel-a">
+            <div class="response-panel-header">
+              <div class="response-title-group">
+                <span class="response-badge a">Candidate A</span>
+                <span class="response-role">Response A · Position 1</span>
+              </div>
+              <div class="char-stats-strip">
+                <span>Chars: <strong id="statsCharsA">0</strong></span>
+                <span>Words: <strong id="statsWordsA">0</strong></span>
+                <span>Lines: <strong id="statsLinesA">0</strong></span>
+                <span>Code: <strong id="statsCodeA">0</strong></span>
+              </div>
+            </div>
+            <textarea id="pgRespA" class="pg-textarea editor-textarea" placeholder="Enter Candidate A response text..."></textarea>
+          </div>
+
+          <div class="pg-response-panel panel-b">
+            <div class="response-panel-header">
+              <div class="response-title-group">
+                <span class="response-badge b">Candidate B</span>
+                <span class="response-role">Response B · Position 2</span>
+              </div>
+              <div class="char-stats-strip">
+                <span>Chars: <strong id="statsCharsB">0</strong></span>
+                <span>Words: <strong id="statsWordsB">0</strong></span>
+                <span>Lines: <strong id="statsLinesB">0</strong></span>
+                <span>Code: <strong id="statsCodeB">0</strong></span>
+              </div>
+            </div>
+            <textarea id="pgRespB" class="pg-textarea editor-textarea" placeholder="Enter Candidate B response text..."></textarea>
+          </div>
+        </div>
+
+        <!-- ACTION CONTROLS BAR -->
+        <div class="pg-controls-bar">
+          <div class="btn-group">
+            <button id="pgPredictBtn" type="button" class="btn btn-primary">
+              <span>▶</span> Predict Preference
+            </button>
+            <button id="pgSwapBtn" type="button" class="btn btn-secondary" title="Swap Response A and Response B to test symmetry">
+              <span>⇄</span> Swap A / B
+            </button>
+            <button id="pgResetBtn" type="button" class="btn btn-outline">
+              <span>↺</span> Reset
+            </button>
+          </div>
+          <div class="controls-meta">
+            <span>Bidirectional Swap-Averaged Inference · 5 Fold LightGBM Boosters</span>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE ADVANCED FEATURE OVERRIDES DRAWER -->
+        <details class="features-drawer">
+          <summary class="drawer-summary">
+            <span class="drawer-summary-title">⚙️ Advanced Synthetic Feature Overrides (Click to expand)</span>
+            <span class="drawer-summary-hint">Adjust delta sliders to observe decision boundary response</span>
+          </summary>
+          <div class="drawer-content">
+            <p class="drawer-desc">
+              Manually shift dominant engineered features away from raw text to observe how LightGBM decision trees respond to specific cues.
+            </p>
+            <div class="sliders-grid">
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Character Asymmetry (chars_asym_diff)</span>
+                  <span id="val_chars_asym_diff" class="mono-val">0</span>
+                </div>
+                <input type="range" class="slider-input" data-feature="chars_asym_diff" min="-800" max="800" value="0" step="20">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Line Count Asymmetry (lines_asym_diff)</span>
+                  <span id="val_lines_asym_diff" class="mono-val">0</span>
+                </div>
+                <input type="range" class="slider-input" data-feature="lines_asym_diff" min="-25" max="25" value="0" step="1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Refusal Phrases Asymmetry</span>
+                  <span id="val_refusal_phrases_asym_diff" class="mono-val">0</span>
+                </div>
+                <input type="range" class="slider-input" data-feature="refusal_phrases_asym_diff" min="-3" max="3" value="0" step="1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Prompt Overlap Delta</span>
+                  <span id="val_prompt_overlap_asym_diff" class="mono-val">0</span>
+                </div>
+                <input type="range" class="slider-input" data-feature="prompt_overlap_asym_diff" min="-0.5" max="0.5" value="0" step="0.05">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Code Blocks Asymmetry</span>
+                  <span id="val_code_blocks_asym_diff" class="mono-val">0</span>
+                </div>
+                <input type="range" class="slider-input" data-feature="code_blocks_asym_diff" min="-4" max="4" value="0" step="1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Bold Marker Asymmetry</span>
+                  <span id="val_bold_asym_diff" class="mono-val">0</span>
+                </div>
+                <input type="range" class="slider-input" data-feature="bold_asym_diff" min="-10" max="10" value="0" step="1">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- CLEAR VISUAL SEPARATION BETWEEN INPUT WORKBENCH AND PREDICTION OUTPUT -->
+        <div class="station-divider-bar">
+          <div class="station-divider-title">
+            <span class="station-icon">📊</span>
+            <span>Prediction &amp; Probability Output</span>
+          </div>
+          <div class="station-divider-sub">
+            Inference Target: <code>Five-Fold Numeric LightGBM (Swap-Averaged)</code>
+          </div>
+        </div>
+
+        <!-- PREDICTION OUTPUT AREA -->
+        <div class="prediction-output-container">
+          <!-- 1. NEUTRAL EMPTY STATE (DEFAULT ON LOAD / INPUT CHANGE) -->
+          <div id="predictionEmptyState" class="prediction-empty-state">
+            <div class="empty-state-icon">⚡</div>
+            <div class="empty-state-body">
+              <h3>Ready to Evaluate</h3>
+              <p>Select a preset or customize the prompt and candidate responses above, then click <strong>Predict Preference</strong> to execute inference across all five LightGBM fold boosters.</p>
+              <div id="emptyStateHint" class="empty-state-hint" style="display: none;"></div>
+            </div>
+          </div>
+
+          <!-- 2. ANIMATED LOADING STATE -->
+          <div id="predictionLoading" class="prediction-loading-state" style="display: none;">
+            <div class="loading-spinner-ring"></div>
+            <div class="loading-text">
+              <h4>Running 5-Fold Inference...</h4>
+              <p>Extracting 39 numeric features and computing bidirectional swap-averaged probabilities.</p>
+            </div>
+          </div>
+
+          <!-- 3. ERROR ALERT STATE -->
+          <div id="predictionError" class="prediction-error-state" style="display: none;"></div>
+
+          <!-- 4. REAL PREDICTION BOX -->
+          <div id="predictionBox" class="prediction-box" style="display: none;">
+            <div class="prediction-top">
+              <div class="winner-callout">
+                <span id="winnerBadge" class="winner-badge a">Response A Preferred</span>
+                <span id="confidenceText" class="confidence-note">Confidence: 00.0%</span>
+              </div>
+              <div class="model-meta-tag">
+                <span class="model-name-label">Evaluated Model:</span>
+                <strong>Five-Fold LightGBM</strong>
+                <span class="badge-tag">39 Numeric Features</span>
+              </div>
+            </div>
+
+            <!-- PROBABILITY HORIZONTAL METERS -->
+            <div class="prob-bars-grid">
+              <div class="prob-bar-item">
+                <span class="bar-label">P(Response A wins)</span>
+                <div class="bar-track">
+                  <div id="barFillA" class="bar-fill a" style="width: 33.3%;"></div>
+                </div>
+                <span id="probValA" class="bar-pct">33.3%</span>
+              </div>
+
+              <div class="prob-bar-item">
+                <span class="bar-label">P(Response B wins)</span>
+                <div class="bar-track">
+                  <div id="barFillB" class="bar-fill b" style="width: 33.3%;"></div>
+                </div>
+                <span id="probValB" class="bar-pct">33.3%</span>
+              </div>
+
+              <div class="prob-bar-item">
+                <span class="bar-label">P(Tie preferred)</span>
+                <div class="bar-track">
+                  <div id="barFillTie" class="bar-fill tie" style="width: 33.3%;"></div>
+                </div>
+                <span id="probValTie" class="bar-pct">33.3%</span>
+              </div>
+            </div>
+
+            <!-- DYNAMIC EXPLANATION BANNER -->
+            <div class="explanation-banner">
+              <strong>Feature Rationale:</strong>
+              <span id="explanationText">Evaluating input characteristics...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: FINDINGS & DIAGNOSTICS -->
+  <section id="findings" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Empirical Insights</span>
+        <h2>Diagnostic Analysis & Key Discoveries</h2>
+        <p class="section-desc">
+          Rigorous exploration of human evaluation biases, feature gain distributions, and probability calibration curves across the 57,477 training instances.
+        </p>
+      </div>
+
+      <div class="findings-gallery">
+        <!-- FEATURE IMPORTANCE -->
+        <div class="fig-card">
+          <div class="fig-img-wrap">
+            <img src="assets/figures/fig_feature_importance.png" alt="LightGBM Feature Importance (Gain)">
+          </div>
+          <div class="fig-caption">
+            <h4>Feature Importance (Gain)</h4>
+            <p>
+              Character length asymmetry (<code>chars_asym_diff</code>) is the dominant split feature in LightGBM, followed by line count differences and prompt vocabulary overlap.
+            </p>
+          </div>
+        </div>
+
+        <!-- CALIBRATION / RELIABILITY -->
+        <div class="fig-card">
+          <div class="fig-img-wrap">
+            <img src="assets/figures/fig_reliability_blend.png" alt="Reliability Calibration Diagram">
+          </div>
+          <div class="fig-caption">
+            <h4>Reliability & Probability Calibration</h4>
+            <p>
+              Comparing uncalibrated equal-weight preview vs. calibrated blend across classes A, B, and Tie. Temperature scaling alone shifted log loss by $\le 0.000424$, demonstrating that tree and linear probabilities were already well-calibrated.
+            </p>
+          </div>
+        </div>
+
+        <!-- LENGTH BIAS -->
+        <div class="fig-card">
+          <div class="fig-img-wrap">
+            <img src="assets/figures/fig_length_bias.png" alt="Response Length Bias by Quantile Bins">
+          </div>
+          <div class="fig-caption">
+            <h4>Human Evaluation Length Bias (8 Quantiles)</h4>
+            <p>
+              Evaluated on 57,060 unequal-length pairs (417 equal pairs excluded, where ties occur 74.82% of the time). In the shortest difference bin (&le;62 chars), longer response wins 30.44%; in the largest gap bin (>1,320 chars), win rate surges to <strong>58.81%</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- POSITION BIAS -->
+        <div class="fig-card">
+          <div class="fig-img-wrap">
+            <img src="assets/figures/fig_position_bias.png" alt="Presentation Position Bias on train.csv">
+          </div>
+          <div class="fig-caption">
+            <h4>Presentation Position Preference</h4>
+            <p>
+              Across all 57,477 rows: Response A wins 20,064 (34.91%), Response B wins 19,652 (34.19%), Ties occur 17,761 (30.90%). A descriptive gap of <strong>+0.72 percentage points (+412 rows)</strong> favors the first response position.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEY EMPIRICAL TAKEAWAY STATS -->
+      <div class="finding-stats-row">
+        <div class="finding-stat-card">
+          <h4><span>📌</span> Observed Length Bias Association</h4>
+          <p>
+            Human raters in LMSYS Chatbot Arena consistently prefer more detailed, comprehensive answers. However, this is an <em>observed statistical association</em> in the crowd-sourced data, not proof of causation. The model captures this via length asymmetry features.
+          </p>
+        </div>
+
+        <div class="finding-stat-card">
+          <h4><span>⚖️</span> Presentation Position Advantage</h4>
+          <p>
+            The subtle +0.72 percentage point edge for Model A is mitigated through bidirectional swap-averaging during inference ($\hat{P} = 0.5 \cdot (P(A, B) + \text{unswap}(P(B, A)))$), ensuring symmetric predictions invariant to candidate order.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CONCEPTS & DETAILS -->
+  <section id="details" class="section details-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Academic Framework</span>
+        <h2>Machine Learning Concepts Applied</h2>
+        <p class="section-desc">
+          Core theoretical paradigms and computational methodologies integrated throughout this research project.
+        </p>
+      </div>
+
+      <!-- 2-COLUMN THEMATIC CONCEPTS GUIDE -->
+      <div class="concepts-two-col">
+        <div class="concepts-col">
+          <h3 class="concepts-col-header">Representation & Feature Engineering</h3>
+          <div class="concept-row">
+            <div class="concept-bullet">1</div>
+            <div>
+              <h4>Feature Engineering & Symmetry Constraints</h4>
+              <p>Constructed 39 domain-specific length, structural, punctuation, and lexical overlap signals with strictly enforced antisymmetric $(A - B)$ and symmetric $(A + B)/2$ projections.</p>
+            </div>
+          </div>
+          <div class="concept-row">
+            <div class="concept-bullet">2</div>
+            <div>
+              <h4>Sublinear TF-IDF Representations</h4>
+              <p>Extracted word n-grams (1-2) with sublinear term-frequency scaling to represent vocabulary richness, topical keywords, and formal tone without deep weight overhead.</p>
+            </div>
+          </div>
+          <div class="concept-row">
+            <div class="concept-bullet">3</div>
+            <div>
+              <h4>Dense Sentence Embeddings</h4>
+              <p>Leveraged <code>all-MiniLM-L6-v2</code> 384-dimensional sentence vectors to measure semantic alignment, directional difference vectors $(v_A - v_B)$, and prompt-response cosine similarities.</p>
+            </div>
+          </div>
+          <div class="concept-row">
+            <div class="concept-bullet">4</div>
+            <div>
+              <h4>Presentation Order Data Augmentation</h4>
+              <p>Synthesized symmetric candidate-swapped pairs exclusively on training partitions to force invariant gradient updates regardless of presentation order.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="concepts-col">
+          <h3 class="concepts-col-header">Validation, Ensembling & Optimization</h3>
+          <div class="concept-row">
+            <div class="concept-bullet">5</div>
+            <div>
+              <h4>Prompt-Grouped 5-Fold Validation</h4>
+              <p>Enforced <code>StratifiedGroupKFold</code> based on SHA-256 prompt hashing to evaluate true generalization to unseen prompt groups without cross-fold leakage.</p>
+            </div>
+          </div>
+          <div class="concept-row">
+            <div class="concept-bullet">6</div>
+            <div>
+              <h4>Multi-Paradigm Ensembling</h4>
+              <p>Combined orthogonal model families (regularized logistic regression, gradient boosted decision trees, neural MLP, transformer) via equal-weight and SLSQP probability blending.</p>
+            </div>
+          </div>
+          <div class="concept-row">
+            <div class="concept-bullet">7</div>
+            <div>
+              <h4>Cross-Fitted Temperature Calibration</h4>
+              <p>Evaluated temperature scaling per model to adjust logit dispersion and align predicted probabilities with empirical class frequencies.</p>
+            </div>
+          </div>
+          <div class="concept-row">
+            <div class="concept-bullet">8</div>
+            <div>
+              <h4>Multi-Class Log Loss Objective</h4>
+              <p>Strictly aligned training and early stopping with multi-class cross-entropy, penalizing overconfident misclassifications across candidate outcomes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESEARCH REPORTING LIMITATIONS (EXPANDABLE) -->
+      <div class="accordion" style="margin-bottom: 2.5rem;">
+        <div class="accordion-header">
+          <span class="accordion-title"><span>⚠️</span> View Important Reporting Limitations & Evaluation Caveats</span>
+          <span class="accordion-icon">▼</span>
+        </div>
+        <div class="accordion-content">
+          <ul class="caveats-list">
+            <li><strong>Kaggle Public Score vs Offline CV</strong>: The official Kaggle Public Leaderboard score of <strong>1.029380</strong> belongs strictly to the Phase 2 classical submission (<code>blend_50_50</code>, 5-fold CV: 1.026843). Subsequent improvements (Phase 3 equal-weight blend: 1.024749; Phase 5 optimized blend: 1.024109) are local 5-fold cross-validation results.</li>
+            <li><strong>DeBERTa Fold 0 Status</strong>: DeBERTa-v3-small was fine-tuned and evaluated exclusively on held-out fold 0 (11,497 rows; CV log loss: 1.057181) due to Kaggle GPU runtime limits. Per competition Rule 11, it is excluded from the 57,477-row Phase 5 ensemble.</li>
+            <li><strong>Indirect Validation-Label Dependency in Phase 5</strong>: While blend weights and temperatures were cross-fitted, constituent models were selected and tuned on the same 5-fold OOF partitions. The magnitude of this indirect leakage effect has not been measured, so we do not claim that it is negligible.</li>
+            <li><strong>Equal-Weight Blend Integrity</strong>: The Phase 3 equal-weight blend (1.024749) avoids fitted temperatures and optimized weights. While eliminating ensembling post-processing bias, upstream model architecture selection was informed by validation feedback.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- REPRODUCTION BOX -->
+      <div class="repro-box">
+        <h3>Local Reproduction Instructions</h3>
+        <p>This repository is fully reproducible under Python 3.12 (CPU-only locally). All test suites and figure generation scripts execute locally without cloud dependencies:</p>
+        <div class="code-terminal">
+          <button type="button" class="terminal-copy-btn" onclick="copyReproCommand()">Copy</button>
+          <pre id="reproCommandText"># 1. Activate virtual environment
+.\.venv\Scripts\Activate.ps1
+
+# 2. Run complete 76-test unit test suite
+.\.venv\Scripts\python.exe -m pytest -q
+
+# 3. Launch the genuine 5-fold LightGBM Playground server
+.\.venv\Scripts\python.exe site/server.py 8000
+
+# 4. Open in browser at: http://127.0.0.1:8000/</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-col" style="max-width: 380px;">
+        <h4>Kaggle LMSYS LLM Preference Prediction</h4>
+        <p>A machine learning research investigation into predicting human preferences between large language model outputs using structured feature engineering, semantic embeddings, and ensembling.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Author & Course</h4>
+        <p><strong>Student:</strong> Chandni Melwani</p>
+        <p><strong>Course:</strong> Machine Learning</p>
+        <p><strong>Institution:</strong> Vellore Institute of Technology (VIT)</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Artifacts Verified</h4>
+        <p>• <code>outputs/artifacts/lgbm/fold_0..4/</code> (5 LightGBM models)</p>
+        <p>• <code>outputs/oof/equal_weight_blend_p3_preview.csv</code></p>
+        <p>• <code>results/experiments.csv</code> &amp; <code>figures/</code></p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© 2026 Chandni Melwani · Vellore Institute of Technology · Machine Learning Project Showcase</p>
+    </div>
+  </footer>
+
+  <!-- FIGURE LIGHTBOX MODAL -->
+  <div id="figModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Diagnostic Plot</h3>
+        <button type="button" id="modalCloseBtn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalImg" src="" alt="Enlarged Plot">
+        <div id="modalDesc" class="modal-desc"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
